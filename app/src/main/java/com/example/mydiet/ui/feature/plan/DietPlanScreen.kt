@@ -1,5 +1,6 @@
 package com.example.mydiet.ui.feature.plan
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,20 +10,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -38,9 +42,11 @@ import androidx.compose.ui.unit.dp
 import com.example.mydiet.data.local.PakistaniFoodCatalog
 import com.example.mydiet.data.local.SampleDietPlanGenerator
 import com.example.mydiet.data.model.FoodItem
-import com.example.mydiet.data.model.MealPlanDay
 import com.example.mydiet.data.model.MealPlanItem
 import com.example.mydiet.domain.model.UserProfile
+import com.example.mydiet.ui.theme.CarbsColor
+import com.example.mydiet.ui.theme.FatColor
+import com.example.mydiet.ui.theme.ProteinColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,61 +66,88 @@ fun DietPlanScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Text(
-            text = "Weekly Pakistani Diet Plan",
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
-        )
+        Column {
+            Text(
+                text = "Diet Plan 🥗",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = "Weekly Pakistani Plan",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
 
         // Day Selector Tabs
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(weeklyPlan.size) { index ->
                 val day = weeklyPlan[index]
                 FilterChip(
                     selected = index == selectedDayIndex,
                     onClick = { selectedDayIndex = index },
-                    label = { Text("${day.dayName} (${day.totalKcal} kcal)") }
+                    shape = RoundedCornerShape(14.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    label = {
+                        Text(
+                            text = "${day.dayName} · ${day.totalKcal} kcal",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 )
             }
         }
 
         // Summary Card for Selected Day
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier
-                    .padding(16.dp)
+                    .padding(20.dp)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
                     Text(
-                        text = "${currentDay.dayName} Summary",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        text = "${currentDay.dayName} Overview",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Protein: ${currentDay.totalProtein}g · Carbs: ${currentDay.totalCarbs}g · Fat: ${currentDay.totalFat}g",
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                     )
                 }
-                Text(
-                    text = "${currentDay.totalKcal} kcal",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Text(
+                        text = "${currentDay.totalKcal} kcal",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
-                )
+                }
             }
         }
 
         // List of Meals for Selected Day
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.weight(1f)
         ) {
             items(currentDay.meals) { meal ->
@@ -127,7 +160,7 @@ fun DietPlanScreen(
 
         Text(
             text = "Opening plan or swapping meals uses local food list and never consumes AI quota.\nEstimates only. Not medical advice.",
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
@@ -171,53 +204,88 @@ fun MealCard(
     meal: MealPlanItem,
     onSwapClick: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Text(
+                        text = meal.mealType.displayName,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                OutlinedButton(
+                    onClick = onSwapClick,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(imageVector = Icons.Default.SwapHoriz, contentDescription = "Swap")
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Swap")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = meal.name,
+                style = MaterialTheme.typography.titleLarge
+            )
+
+            Text(
+                text = "Portion: ${meal.portionText}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = meal.mealType.displayName,
-                    style = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.primary)
+                    text = "${meal.kcal} kcal",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 )
-                OutlinedButton(onClick = onSwapClick) {
-                    Icon(imageVector = Icons.Default.SwapHoriz, contentDescription = "Swap")
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text("Swap Meal")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MacroPill(label = "P", value = "${meal.proteinGrams}g", color = ProteinColor)
+                    MacroPill(label = "C", value = "${meal.carbsGrams}g", color = CarbsColor)
+                    MacroPill(label = "F", value = "${meal.fatGrams}g", color = FatColor)
                 }
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = meal.name,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-            )
-
-            Text(
-                text = "Portion: ${meal.portionText}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "${meal.kcal} kcal",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
-                )
-                Text(
-                    text = "P: ${meal.proteinGrams}g | C: ${meal.carbsGrams}g | F: ${meal.fatGrams}g",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
         }
+    }
+}
+
+@Composable
+fun MacroPill(label: String, value: String, color: androidx.compose.ui.graphics.Color) {
+    Surface(
+        shape = RoundedCornerShape(6.dp),
+        color = color.copy(alpha = 0.15f)
+    ) {
+        Text(
+            text = "$label: $value",
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = color,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+        )
     }
 }
 
@@ -232,11 +300,11 @@ fun MealSwapSheetContent(
         modifier = Modifier
             .fillMaxWidth()
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
             text = "Swap Meal: ${currentMeal.name}",
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+            style = MaterialTheme.typography.headlineMedium
         )
         Text(
             text = "Select a Pakistani dish substitute from local catalog (0 AI quota used):",
@@ -245,29 +313,37 @@ fun MealSwapSheetContent(
         )
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.height(300.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.height(320.dp)
         ) {
             items(availableSwaps) { item ->
                 Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelectSwap(item) }
                 ) {
                     Row(
                         modifier = Modifier
-                            .padding(12.dp)
+                            .padding(14.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                            Text(item.name, style = MaterialTheme.typography.titleMedium)
                             Text(item.portionText, style = MaterialTheme.typography.bodySmall)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("${item.kcal} kcal", style = MaterialTheme.typography.titleSmall.copy(color = MaterialTheme.colorScheme.primary))
-                            Text("P:${item.proteinGrams}g C:${item.carbsGrams}g F:${item.fatGrams}g", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "${item.kcal} kcal",
+                                style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.primary)
+                            )
+                            Text(
+                                "P:${item.proteinGrams}g C:${item.carbsGrams}g F:${item.fatGrams}g",
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
                     }
                 }

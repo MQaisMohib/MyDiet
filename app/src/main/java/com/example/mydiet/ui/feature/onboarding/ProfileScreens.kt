@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -40,7 +41,9 @@ import com.example.mydiet.domain.model.UserProfile
 @Composable
 fun ProfileStep1Screen(
     currentProfile: UserProfile,
-    onNext: (UserProfile) -> Unit
+    onNext: (UserProfile) -> Unit,
+    onBack: (() -> Unit)? = null,
+    onSaveDirectly: ((UserProfile) -> Unit)? = null
 ) {
     var gender by remember { mutableStateOf(currentProfile.gender) }
     var ageStr by remember { mutableStateOf(currentProfile.age.toString()) }
@@ -163,25 +166,56 @@ fun ProfileStep1Screen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
-            onClick = {
-                val age = ageStr.toIntOrNull() ?: 25
-                val height = heightStr.toDoubleOrNull() ?: 175.0
-                val weight = weightStr.toDoubleOrNull() ?: 70.0
-                onNext(
-                    currentProfile.copy(
-                        gender = gender,
-                        age = age,
-                        heightCm = height,
-                        weightKg = weight
-                    )
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Next: Goal & Activity")
+            if (onBack != null) {
+                OutlinedButton(
+                    onClick = onBack,
+                    modifier = Modifier.weight(1f).height(50.dp)
+                ) {
+                    Text("Back")
+                }
+            }
+            if (onSaveDirectly != null) {
+                OutlinedButton(
+                    onClick = {
+                        val age = ageStr.toIntOrNull() ?: 25
+                        val height = heightStr.toDoubleOrNull() ?: 175.0
+                        val weight = weightStr.toDoubleOrNull() ?: 70.0
+                        onSaveDirectly(
+                            currentProfile.copy(
+                                gender = gender,
+                                age = age,
+                                heightCm = height,
+                                weightKg = weight
+                            )
+                        )
+                    },
+                    modifier = Modifier.weight(1f).height(50.dp)
+                ) {
+                    Text("Save Changes")
+                }
+            }
+            Button(
+                onClick = {
+                    val age = ageStr.toIntOrNull() ?: 25
+                    val height = heightStr.toDoubleOrNull() ?: 175.0
+                    val weight = weightStr.toDoubleOrNull() ?: 70.0
+                    onNext(
+                        currentProfile.copy(
+                            gender = gender,
+                            age = age,
+                            heightCm = height,
+                            weightKg = weight
+                        )
+                    )
+                },
+                modifier = Modifier.weight(1f).height(50.dp)
+            ) {
+                Text("Next")
+            }
         }
     }
 }
@@ -190,7 +224,8 @@ fun ProfileStep1Screen(
 fun ProfileStep2Screen(
     currentProfile: UserProfile,
     onNext: (UserProfile) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onSaveDirectly: ((UserProfile) -> Unit)? = null
 ) {
     var goal by remember { mutableStateOf(currentProfile.goal) }
     var targetWeightStr by remember { mutableStateOf(currentProfile.targetWeightKg.toInt().toString()) }
@@ -288,15 +323,30 @@ fun ProfileStep2Screen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = onBack,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
+                modifier = Modifier.weight(1f).height(50.dp)
             ) {
                 Text("Back")
+            }
+            if (onSaveDirectly != null) {
+                OutlinedButton(
+                    onClick = {
+                        val tw = targetWeightStr.toDoubleOrNull() ?: 65.0
+                        onSaveDirectly(
+                            currentProfile.copy(
+                                goal = if (isUnderweight && goal == Goal.LOSE) Goal.MAINTAIN else goal,
+                                targetWeightKg = tw,
+                                activityLevel = activityLevel
+                            )
+                        )
+                    },
+                    modifier = Modifier.weight(1f).height(50.dp)
+                ) {
+                    Text("Save Changes")
+                }
             }
             Button(
                 onClick = {
@@ -309,11 +359,9 @@ fun ProfileStep2Screen(
                         )
                     )
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
+                modifier = Modifier.weight(1f).height(50.dp)
             ) {
-                Text("Next: Budget & Preferences")
+                Text("Next")
             }
         }
     }
@@ -323,7 +371,8 @@ fun ProfileStep2Screen(
 fun ProfileStep3Screen(
     currentProfile: UserProfile,
     onNext: (UserProfile) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onSaveDirectly: ((UserProfile) -> Unit)? = null
 ) {
     var foodPref by remember { mutableStateOf(currentProfile.foodPreferences) }
     var budget by remember { mutableStateOf(currentProfile.budgetRangePkr) }
@@ -388,15 +437,29 @@ fun ProfileStep3Screen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = onBack,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
+                modifier = Modifier.weight(1f).height(50.dp)
             ) {
                 Text("Back")
+            }
+            if (onSaveDirectly != null) {
+                OutlinedButton(
+                    onClick = {
+                        onSaveDirectly(
+                            currentProfile.copy(
+                                foodPreferences = foodPref,
+                                allergies = selectedAllergies.toList(),
+                                budgetRangePkr = budget
+                            )
+                        )
+                    },
+                    modifier = Modifier.weight(1f).height(50.dp)
+                ) {
+                    Text("Save Changes")
+                }
             }
             Button(
                 onClick = {
@@ -408,11 +471,9 @@ fun ProfileStep3Screen(
                         )
                     )
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
+                modifier = Modifier.weight(1f).height(50.dp)
             ) {
-                Text("Next: Health Check")
+                Text("Next")
             }
         }
     }

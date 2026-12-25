@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -76,6 +77,16 @@ fun SettingsScreen(
             text = "Settings & Privacy",
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
         )
+
+        // Log Out Button
+        OutlinedButton(
+            onClick = onSignOut,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.PowerSettingsNew, contentDescription = null)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text("Log Out")
+        }
 
         // Profile Summary Card
         Card(modifier = Modifier.fillMaxWidth()) {

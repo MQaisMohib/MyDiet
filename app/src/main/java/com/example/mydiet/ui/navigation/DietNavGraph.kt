@@ -55,6 +55,28 @@ fun DietNavGraph(
         Screen.Welcome.route
     }
 
+    val saveAndReturn: (UserProfile) -> Unit = { updated ->
+        editingProfile = updated
+        val calRes = CalorieCalculator.calculate(
+            gender = updated.gender,
+            age = updated.age,
+            heightCm = updated.heightCm,
+            weightKg = updated.weightKg,
+            activityLevel = updated.activityLevel,
+            goal = updated.goal
+        )
+        val finalProfile = updated.copy(
+            dailyKcalTarget = calRes.dailyKcalTarget,
+            proteinGrams = calRes.proteinGrams,
+            carbsGrams = calRes.carbsGrams,
+            fatGrams = calRes.fatGrams
+        )
+        scope.launch {
+            userPreferencesRepository.saveProfile(finalProfile, isOnboarded = true)
+        }
+        navController.popBackStack(Screen.MainContainer.route, inclusive = false)
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -76,7 +98,9 @@ fun DietNavGraph(
                 onNext = { updated ->
                     editingProfile = updated
                     navController.navigate(Screen.ProfileStep2.route)
-                }
+                },
+                onBack = { navController.popBackStack() },
+                onSaveDirectly = if (isOnboarded) saveAndReturn else null
             )
         }
 
@@ -87,7 +111,8 @@ fun DietNavGraph(
                     editingProfile = updated
                     navController.navigate(Screen.ProfileStep3.route)
                 },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaveDirectly = if (isOnboarded) saveAndReturn else null
             )
         }
 
@@ -98,7 +123,8 @@ fun DietNavGraph(
                     editingProfile = updated
                     navController.navigate(Screen.HealthSafety.route)
                 },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaveDirectly = if (isOnboarded) saveAndReturn else null
             )
         }
 
