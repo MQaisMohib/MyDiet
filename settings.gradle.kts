@@ -24,4 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "MyDiet"
 include(":app")
- 
