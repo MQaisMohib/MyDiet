@@ -13,10 +13,11 @@ import io.ktor.http.contentType
 import io.ktor.serialization.gson.gson
 
 object SupabaseConfig {
-    // Replace these with your actual Supabase project URL and Anon API key
-    const val SUPABASE_URL = "https://your-project-id.supabase.co"
-    const val SUPABASE_ANON_KEY = "your-supabase-anon-key"
+    const val SUPABASE_URL = "https://emyhacdbqwgwracttsnv.supabase.co"
+    const val SUPABASE_ANON_KEY = "ysb_publishable_TpkiFTbutyccqGZvrekF-A_gIJSGEZ9"
 }
+
+data class AuthRequest(val email: String, val password: String)
 
 class SupabaseApiClient {
     private val client = HttpClient(Android) {
@@ -41,6 +42,24 @@ class SupabaseApiClient {
             header("Prefer", "return=representation")
             contentType(ContentType.Application.Json)
             setBody(jsonBody)
+        }
+        return response.bodyAsText()
+    }
+
+    suspend fun signUp(email: String, password: String): String {
+        val response = client.post("${SupabaseConfig.SUPABASE_URL}/auth/v1/signup") {
+            header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
+            contentType(ContentType.Application.Json)
+            setBody(AuthRequest(email, password))
+        }
+        return response.bodyAsText()
+    }
+
+    suspend fun signIn(email: String, password: String): String {
+        val response = client.post("${SupabaseConfig.SUPABASE_URL}/auth/v1/token?grant_type=password") {
+            header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
+            contentType(ContentType.Application.Json)
+            setBody(AuthRequest(email, password))
         }
         return response.bodyAsText()
     }

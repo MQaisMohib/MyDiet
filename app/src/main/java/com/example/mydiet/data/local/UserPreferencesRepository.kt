@@ -77,6 +77,8 @@ class UserPreferencesRepository(private val context: Context) {
         prefs[KEY_IS_ONBOARDED] ?: false
     }
 
+    private val supabaseClient = com.example.mydiet.data.remote.SupabaseApiClient()
+
     suspend fun saveProfile(profile: UserProfile, isOnboarded: Boolean = true) {
         context.dataStore.edit { prefs ->
             prefs[KEY_IS_ONBOARDED] = isOnboarded
@@ -100,6 +102,9 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[KEY_PROTEIN_GRAMS] = profile.proteinGrams
             prefs[KEY_CARBS_GRAMS] = profile.carbsGrams
             prefs[KEY_FAT_GRAMS] = profile.fatGrams
+        }
+        runCatching {
+            supabaseClient.insertRow("user_profiles", profile)
         }
     }
 

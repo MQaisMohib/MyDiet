@@ -28,6 +28,7 @@ import com.example.mydiet.ui.feature.onboarding.ProfileStep1Screen
 import com.example.mydiet.ui.feature.onboarding.ProfileStep2Screen
 import com.example.mydiet.ui.feature.onboarding.ProfileStep3Screen
 import com.example.mydiet.ui.feature.onboarding.SafetyResultScreen
+import com.example.mydiet.ui.feature.auth.AuthScreen
 import com.example.mydiet.ui.feature.onboarding.WelcomeScreen
 import kotlinx.coroutines.launch
 
@@ -82,11 +83,17 @@ fun DietNavGraph(
         startDestination = startDestination
     ) {
         composable(Screen.Welcome.route) {
-            WelcomeScreen(
-                onContinueGoogle = {
-                    navController.navigate(Screen.ProfileStep1.route)
+            AuthScreen(
+                onAuthSuccess = { isNewUser ->
+                    if (isNewUser) {
+                        navController.navigate(Screen.ProfileStep1.route)
+                    } else {
+                        navController.navigate(Screen.MainContainer.route) {
+                            popUpTo(Screen.Welcome.route) { inclusive = true }
+                        }
+                    }
                 },
-                onContinueGuest = {
+                onGuestDemo = {
                     navController.navigate(Screen.ProfileStep1.route)
                 }
             )

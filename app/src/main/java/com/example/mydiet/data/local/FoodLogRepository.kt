@@ -6,6 +6,9 @@ import com.example.mydiet.data.model.MealType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -48,12 +51,17 @@ class FoodLogRepository {
 
     val logs: StateFlow<List<FoodLogEntry>> = _logs.asStateFlow()
 
+    private val supabaseClient = com.example.mydiet.data.remote.SupabaseApiClient()
+
     fun getLogsForDate(dateStr: String): List<FoodLogEntry> {
         return _logs.value.filter { it.logDate == dateStr && !it.isDeleted }
     }
 
     fun addLog(entry: FoodLogEntry) {
         _logs.value = _logs.value + entry
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { supabaseClient.insertRow("food_logs", entry) }
+        }
     }
 
     fun updateLog(updatedEntry: FoodLogEntry) {
